@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ojo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ojo.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="mark">ojo</span>
+      <span class="meta" id="meta"></span>
+    </div>
+    <nav class="modes">
+      <button class="mode" id="mode-daily" type="button">daily</button>
+      <button class="mode" id="mode-unlimited" type="button">unlimited</button>
+    </nav>
+  </header>
+
+  <ol class="progress" id="progress"></ol>
+
+  <section class="stage" id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="controls" id="controls-calco" hidden>
+      <button class="btn ghost" id="calco-clear" type="button">Clear</button>
+      <button class="btn" id="calco-done" type="button">Done</button>
+    </div>
+    <form class="controls" id="controls-velo" hidden>
+      <input id="velo-input" type="range" min="1" max="12" step="0.1" value="6.5" aria-label="Speed in units per second">
+      <button class="btn" id="velo-lock" type="submit" disabled>Lock in</button>
+    </form>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="results-head">
+      <div class="kicker" id="res-kicker"></div>
+      <div class="total"><span id="res-total">0</span><span class="of">/500</span></div>
+    </div>
+    <ul class="bars" id="res-bars"></ul>
+    <div class="actions">
+      <button class="btn" id="res-copy" type="button">Copy result</button>
+      <button class="btn ghost" id="res-again" type="button">Play unlimited</button>
+    </div>
+    <p class="note" id="res-note"></p>
+  </section>
+
+  <footer class="foot">a daily perception test &middot; five games &middot; same puzzle for everyone</footer>
+</main>
+<script src="ojo.js"></script>
+</body>
+</html>
