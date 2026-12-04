@@ -28,12 +28,12 @@
   }
 
   const GAMES = [
-    { name: 'ARENA DRIBBLER', file: 'dribble-arena.html' },
-    { name: 'DODGE ARENA',    file: 'dodge-arena.html' },
-    { name: 'MEMORY ARENA',   file: 'memory-arena.html' },
-    { name: 'APPROACH ARENA', file: 'approach-arena.html' },
-    { name: 'TETERS', file: 'tetris.html' },
-    { name: 'KEYSTREAM', file: 'keystream.html' },
+    { name: 'ARENA DRIBBLER', file: 'dribble-arena' },
+    { name: 'DODGE ARENA',    file: 'dodge-arena' },
+    { name: 'MEMORY ARENA',   file: 'memory-arena' },
+    { name: 'APPROACH ARENA', file: 'approach-arena' },
+    { name: 'TETERS', file: 'tetris' },
+    { name: 'KEYSTREAM', file: 'keystream' },
   ];
 
   // pointer-events:none lets mouse events fall through the nav to whatever
@@ -407,7 +407,7 @@
 
   function currentFile() {
     if (isShell) return shell.getCurrentFile();
-    return location.pathname.split('/').pop();
+    return location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop();
   }
 
   function renderItems() {
@@ -506,7 +506,7 @@
     // opacity 0, then trigger the actual page nav once the fade completes.
     // The new page boots up at opacity 0 and fades in via the same hook.
     document.body.classList.remove('fade-in');
-    setTimeout(() => { location.href = file; }, 280);
+    setTimeout(() => { location.href = `/games/${file}/`; }, 280);
   }
 
   renderItems();

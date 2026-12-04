@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Page not found</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <script>
+        // Old links like /about.html or /games/ojo.html now live at /about/ and /games/ojo/.
+        var p = location.pathname;
+        if (/\.html$/.test(p)) {
+            location.replace(p.replace(/(\/index)?\.html$/, '/') + location.search + location.hash);
+        }
+    </script>
+    <style>
+        body { background: #000; color: #0f0; font-family: monospace; text-align: center; padding-top: 20vh; }
+        a { color: #0f0; }
+    </style>
+</head>
+<body>
+    <h1>404</h1>
+    <p>Page not found. <a href="/">Go home</a></p>
+</body>
+</html>

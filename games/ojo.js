@@ -795,7 +795,7 @@ function saveDaily(scores) {
   try { localStorage.setItem(storeKey, JSON.stringify(scores)); } catch {}
 }
 
-const SHARE_URL = 'https://penardium.com/games/ojo.html';
+const SHARE_URL = 'https://penardium.com/games/ojo/';
 let shareText = '';
 
 function showResults(scores = app.scores) {

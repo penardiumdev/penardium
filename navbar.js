@@ -1,14 +1,14 @@
 const navLinks = [
-    { text: "Home", href: "index.html" },
-    { text: "About Us", href: "about.html" },
-    { text: "Contact", href: "contact.html" },
-    { text: "Projects", href: "projects.html" },
-    { text: "Chat", href: "chat.html" },
-    { text: "Partners", href: "partners.html" },
-    { text: "Newsletter", href: "newsletter.html" },
-    { text: "Important Links", href: "importantlinks.html" },
-    { text: "Store", href: "store.html"},
-    { text: "Games", href: "/games/index.html"}
+    { text: "Home", href: "/" },
+    { text: "About Us", href: "/about/" },
+    { text: "Contact", href: "/contact/" },
+    { text: "Projects", href: "/projects/" },
+    { text: "Chat", href: "/chat/" },
+    { text: "Partners", href: "/partners/" },
+    { text: "Newsletter", href: "/newsletter/" },
+    { text: "Important Links", href: "/importantlinks/" },
+    { text: "Store", href: "/store/"},
+    { text: "Games", href: "/games/"}
 ];
 
 const nav = document.createElement('nav');
