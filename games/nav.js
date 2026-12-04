@@ -28,12 +28,13 @@
   }
 
   const GAMES = [
-    { name: 'ARENA DRIBBLER', file: 'dribble-arena' },
+    { name: 'OJO',            file: 'ojo' },
+    { name: 'KEYSTREAM',      file: 'keystream' },
+    { name: 'HUECO',          file: 'hueco' },
     { name: 'DODGE ARENA',    file: 'dodge-arena' },
+    { name: 'ARENA DRIBBLER', file: 'dribble-arena' },
     { name: 'MEMORY ARENA',   file: 'memory-arena' },
     { name: 'APPROACH ARENA', file: 'approach-arena' },
-    { name: 'TETERS', file: 'tetris' },
-    { name: 'KEYSTREAM', file: 'keystream' },
   ];
 
   // pointer-events:none lets mouse events fall through the nav to whatever
