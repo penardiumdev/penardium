@@ -27,8 +27,6 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{background:var(--bg);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:manipulation}
-  #bg{position:fixed;inset:0;z-index:0;display:block}
-  #frost{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(26,26,29,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
   .wrap{position:relative;z-index:2;height:100%;max-width:1600px;margin:0 auto;padding:20px clamp(12px,2.6vw,30px) 16px;display:flex;flex-direction:column}
 
   /* Header */
@@ -60,7 +58,7 @@
   .stat .sub{font-size:13px;color:var(--dim);margin-left:3px}
 
   /* Stage / field */
-  .stage{position:relative;min-height:0;display:flex;flex-direction:column;width:100%;max-width:var(--game-w,720px);justify-self:center}
+  .stage{position:relative;min-height:0;display:flex;flex-direction:column;width:100%;max-width:var(--game-w,640px);justify-self:center}
   .field{
     position:relative;flex:1;min-height:0;overflow:hidden;--step:80px;
     background:
@@ -212,8 +210,6 @@
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
-<div id="frost"></div>
 
 <div class="wrap">
   <header>
@@ -256,8 +252,8 @@
             <div class="set-block">
               <div class="set-head">Note shape</div>
               <div class="seg" id="shape-seg" role="group" aria-label="Note shape">
-                <button data-shape="arrows" aria-pressed="true">Arrows</button>
-                <button data-shape="circles" aria-pressed="false">Circles</button>
+                <button data-shape="arrows" aria-pressed="false">Arrows</button>
+                <button data-shape="circles" aria-pressed="true">Circles</button>
                 <button data-shape="custom" aria-pressed="false">Custom</button>
               </div>
               <div class="upload-row" id="upload-row" hidden>
@@ -278,8 +274,8 @@
                 <button data-n="1">1</button>
                 <button data-n="2">2</button>
                 <button data-n="3">3</button>
-                <button data-n="4" aria-pressed="true">4</button>
-                <button data-n="5">5</button>
+                <button data-n="4">4</button>
+                <button data-n="5" aria-pressed="true">5</button>
                 <button data-n="6">6</button>
                 <button data-n="7">7</button>
               </div>
@@ -296,8 +292,8 @@
               </div>
             </div>
             <div class="set-block">
-              <div class="set-head">Game width <span id="width-val">720px</span></div>
-              <input type="range" class="slider" id="width-slider" min="320" max="720" step="10" value="720" aria-label="Game width">
+              <div class="set-head">Game width <span id="width-val">640px</span></div>
+              <input type="range" class="slider" id="width-slider" min="320" max="720" step="10" value="640" aria-label="Game width">
             </div>
             <div class="set-block">
               <div class="set-head">Display</div>
@@ -326,10 +322,6 @@
                   <div class="sr-text"><div class="sr-t">Color highlight</div><div class="sr-d">Tint the live key with an accent instead of white</div></div>
                   <button class="switch" id="white-toggle" role="switch" aria-checked="false" aria-label="Color highlight"><span class="knob"></span></button>
                 </div>
-                <div class="switch-row">
-                  <div class="sr-text"><div class="sr-t">Plain background</div><div class="sr-d">Solid gray &mdash; no color blobs</div></div>
-                  <button class="switch" id="bg-toggle" role="switch" aria-checked="false" aria-label="Plain background"><span class="knob"></span></button>
-                </div>
               </div>
             </div>
             <div class="set-block">
@@ -350,7 +342,7 @@
               <div class="set-head">Sound</div>
               <div class="switch-row">
                 <div class="sr-text"><div class="sr-t">Sound effects</div><div class="sr-d">Procedural clicks with start and fail cues</div></div>
-                <button class="switch" id="sound-toggle" role="switch" aria-checked="true" aria-label="Sound effects"><span class="knob"></span></button>
+                <button class="switch" id="sound-toggle" role="switch" aria-checked="false" aria-label="Sound effects"><span class="knob"></span></button>
               </div>
             </div>
             <div class="set-actions">
@@ -374,47 +366,6 @@
 </div>
 
 <script>
-/* ---- drifting nebula background (ported from the Penardium shell) ---- */
-(function(){
-  const BG='#1a1a1d';
-  const BLOBS=[
-    {color:'88,60,140', baseR:520, ax:0.32, ay:0.45, kx:0.000045, ky:0.000033, phaseX:0.0, phaseY:1.7, alpha:0.55},
-    {color:'180,74,232',baseR:460, ax:0.28, ay:0.40, kx:0.000058, ky:0.000041, phaseX:2.1, phaseY:0.4, alpha:0.40},
-    {color:'74,166,232',baseR:580, ax:0.36, ay:0.50, kx:0.000034, ky:0.000049, phaseX:4.3, phaseY:2.9, alpha:0.45},
-    {color:'232,93,74', baseR:420, ax:0.30, ay:0.42, kx:0.000052, ky:0.000028, phaseX:5.6, phaseY:4.1, alpha:0.30},
-  ];
-  const cv=document.getElementById('bg'), cx=cv.getContext('2d');
-  let W,H,DPR=1,plain=false;
-  function resize(){ DPR=devicePixelRatio||1; W=innerWidth; H=innerHeight; cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0); }
-  addEventListener('resize',resize); resize();
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function frame(now){
-    cx.fillStyle=BG; cx.fillRect(0,0,W,H);
-    if(!plain){
-      cx.save(); cx.globalCompositeOperation='lighter';
-      for(const b of BLOBS){
-        const t=reduce?12000:now;
-        const bx=W*0.5+Math.sin(t*b.kx+b.phaseX)*W*b.ax;
-        const by=H*0.5+Math.cos(t*b.ky+b.phaseY)*H*b.ay;
-        const r=b.baseR+Math.sin(t*0.0004+b.phaseX)*60;
-        const g=cx.createRadialGradient(bx,by,0,bx,by,r);
-        g.addColorStop(0,'rgba('+b.color+','+b.alpha+')');
-        g.addColorStop(0.4,'rgba('+b.color+','+(b.alpha*0.4)+')');
-        g.addColorStop(1,'rgba('+b.color+',0)');
-        cx.fillStyle=g; cx.fillRect(0,0,W,H);
-      }
-      cx.restore();
-      const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
-      vg.addColorStop(0,'rgba(26,26,29,0)');
-      vg.addColorStop(1,'rgba(26,26,29,0.85)');
-      cx.fillStyle=vg; cx.fillRect(0,0,W,H);
-    }
-    if(!reduce) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  window.BgFX={ setPlain(v){ plain=!!v; if(reduce) frame(0); } };
-})();
-
 /* ---- game ---- */
 (function(){
   "use strict";
@@ -481,7 +432,7 @@
 
   // ---- settings (session only) ----
   let binds=Object.assign({},DEFAULT_BINDS);
-  let arrowsEnabled=false, noRepeats=true, size='big', preview=4, fadeUpcoming=false, fadeOut=true, glow=true, whiteHi=false, soundOn=true, bgOff=false, shape='arrows', customImg=null, dividers=true, beatEvery=0, gameWidth=720, connectOn=false, activeMap={}, settingsOpen=false, awaitingBind=null, bindingEl=null;
+  let arrowsEnabled=false, noRepeats=true, size='big', preview=5, fadeUpcoming=false, fadeOut=true, glow=true, whiteHi=false, soundOn=false, shape='circles', customImg=null, dividers=true, beatEvery=0, gameWidth=640, connectOn=false, activeMap={}, settingsOpen=false, awaitingBind=null, bindingEl=null;
   const displayKey=k=> (k && k.length===1) ? k.toUpperCase() : (k||"\u2014");
   function buildKeymap(){
     activeMap={};
@@ -525,7 +476,6 @@
       if(typeof s.glow==='boolean') glow=s.glow;
       if(typeof s.whiteHi==='boolean') whiteHi=s.whiteHi;
       if(typeof s.soundOn==='boolean') soundOn=s.soundOn;
-      if(typeof s.bgOff==='boolean') bgOff=s.bgOff;
       if(typeof s.circles==='boolean' && s.circles) shape='circles';   // migrate old toggle
       if(s.shape==='arrows'||s.shape==='circles'||s.shape==='custom') shape=s.shape;
       if(typeof s.customImg==='string' && s.customImg) customImg=s.customImg;
@@ -540,7 +490,7 @@
     }catch(e){}
   }
   function persist(){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify({binds,arrowsEnabled,noRepeats,size,preview,fadeUpcoming,fadeOut,glow,whiteHi,soundOn,bgOff,shape,customImg,dividers,beatEvery,gameWidth,connectOn,mode,bests})); }catch(e){}
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({binds,arrowsEnabled,noRepeats,size,preview,fadeUpcoming,fadeOut,glow,whiteHi,soundOn,shape,customImg,dividers,beatEvery,gameWidth,connectOn,mode,bests})); }catch(e){}
   }
   // connecting-line overlay (tracks note centres each frame while on)
   const SVGNS='http://www.w3.org/2000/svg';
@@ -570,7 +520,6 @@
   if(customImg) setNoteImg(customImg);
   applyShape();
   Sound.setOn(soundOn);
-  if(window.BgFX) window.BgFX.setPlain(bgOff);
   syncModeUI();
   buildKeymap(); updateReceptorLabels();
 
@@ -766,7 +715,6 @@
   const glowToggle=document.getElementById('glow-toggle');
   const whiteToggle=document.getElementById('white-toggle');
   const soundToggle=document.getElementById('sound-toggle');
-  const bgToggle=document.getElementById('bg-toggle');
   const dividersToggle=document.getElementById('dividers-toggle');
   const connectToggle=document.getElementById('connect-toggle');
   const ovSettings=document.getElementById('ov-settings');
@@ -813,7 +761,6 @@
   function setGlow(on){ glow=on; glowToggle.setAttribute('aria-checked', on?'true':'false'); document.body.classList.toggle('no-glow', !on); persist(); }
   function setWhiteHi(on){ whiteHi=on; whiteToggle.setAttribute('aria-checked', on?'true':'false'); document.body.classList.toggle('hl-white', on); persist(); }
   function setSound(on){ soundOn=on; soundToggle.setAttribute('aria-checked', on?'true':'false'); Sound.setOn(on); persist(); }
-  function setPlainBg(on){ bgOff=on; bgToggle.setAttribute('aria-checked', on?'true':'false'); if(window.BgFX) window.BgFX.setPlain(on); persist(); }
   function setDividers(on){ dividers=on; dividersToggle.setAttribute('aria-checked', on?'true':'false'); document.body.classList.toggle('no-dividers', !on); persist(); }
   function setConnect(on){ connectOn=on; connectToggle.setAttribute('aria-checked', on?'true':'false'); links.style.display=on?'':'none'; if(on){ if(!linkRaf) linkLoop(); } else { cancelAnimationFrame(linkRaf); linkRaf=0; } persist(); }
   function setNoteImg(url){ try{ document.body.style.setProperty('--note-img','url("'+url+'")'); }catch(e){} }
@@ -845,7 +792,7 @@
     };
     reader.readAsDataURL(file);
   }
-  function openSettings(){ if(started) return; settingsOpen=true; awaitingBind=null; renderBindRows(); setArrows(arrowsEnabled); setNoDoubles(noRepeats); syncSizeUI(); syncPreviewUI(); syncBeatUI(); syncWidthUI(); setFade(fadeUpcoming); setFadeOut(fadeOut); setGlow(glow); setWhiteHi(whiteHi); setSound(soundOn); setPlainBg(bgOff); setDividers(dividers); setConnect(connectOn); syncShapeUI(); ovSettings.classList.remove('hidden'); }
+  function openSettings(){ if(started) return; settingsOpen=true; awaitingBind=null; renderBindRows(); setArrows(arrowsEnabled); setNoDoubles(noRepeats); syncSizeUI(); syncPreviewUI(); syncBeatUI(); syncWidthUI(); setFade(fadeUpcoming); setFadeOut(fadeOut); setGlow(glow); setWhiteHi(whiteHi); setSound(soundOn); setDividers(dividers); setConnect(connectOn); syncShapeUI(); ovSettings.classList.remove('hidden'); }
   function closeSettings(){ settingsOpen=false; awaitingBind=null; ovSettings.classList.add('hidden'); }
 
   bindRows.addEventListener('click',(e)=>{ const b=e.target.closest('.keycap'); if(b) startBind(Number(b.dataset.dir), b); });
@@ -861,13 +808,12 @@
   glowToggle.addEventListener('click',()=>setGlow(!glow));
   whiteToggle.addEventListener('click',()=>setWhiteHi(!whiteHi));
   soundToggle.addEventListener('click',()=>setSound(!soundOn));
-  bgToggle.addEventListener('click',()=>setPlainBg(!bgOff));
   dividersToggle.addEventListener('click',()=>setDividers(!dividers));
   connectToggle.addEventListener('click',()=>setConnect(!connectOn));
   document.getElementById('shape-seg').addEventListener('click',(e)=>{ const b=e.target.closest('button'); if(b) setShape(b.dataset.shape); });
   document.getElementById('img-btn').addEventListener('click',()=>document.getElementById('img-input').click());
   document.getElementById('img-input').addEventListener('change',(e)=>{ handleImageFile(e.target.files&&e.target.files[0]); e.target.value=''; });
-  document.getElementById('btn-reset').addEventListener('click',()=>{ binds=Object.assign({},DEFAULT_BINDS); setArrows(false); setNoDoubles(true); setSize('big'); setPreview(4); setBeat(0); setWidth(720); setFade(false); setFadeOut(true); setGlow(true); setWhiteHi(false); setSound(true); setPlainBg(false); setDividers(true); setConnect(false); setShape('arrows'); renderBindRows(); });
+  document.getElementById('btn-reset').addEventListener('click',()=>{ binds=Object.assign({},DEFAULT_BINDS); setArrows(false); setNoDoubles(true); setSize('big'); setPreview(5); setBeat(0); setWidth(640); setFade(false); setFadeOut(true); setGlow(true); setWhiteHi(false); setSound(false); setDividers(true); setConnect(false); setShape('circles'); renderBindRows(); });
   document.getElementById('btn-done').addEventListener('click',closeSettings);
   document.getElementById('btn-settings').addEventListener('click',openSettings);
   ovSettings.addEventListener('pointerdown',(e)=>{ if(e.target===ovSettings) closeSettings(); });
