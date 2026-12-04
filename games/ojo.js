@@ -995,4 +995,12 @@ fontsReady.then(() => {
   requestAnimationFrame(frame);
 });
 
+// Opened straight from disk (file://), folder links show a directory listing
+// instead of the game, so point them at index.html explicitly.
+if (location.protocol === 'file:') {
+  for (const a of document.querySelectorAll('.more-grid a')) {
+    a.href = a.getAttribute('href') + 'index.html';
+  }
+}
+
 })();
