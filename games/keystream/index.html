@@ -45,7 +45,28 @@
   .setbtn{display:inline-flex;align-items:center;gap:7px;font-family:var(--disp);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:2px;padding:8px 13px;cursor:pointer;transition:color .12s,border-color .12s,opacity .12s}
   .setbtn:hover{color:var(--fg);border-color:var(--fg)}
   .setbtn svg{display:block;transition:transform .3s}
-  .setbtn:hover svg{transform:rotate(35deg)}
+  #btn-settings:hover svg{transform:rotate(35deg)}
+
+  /* More games: stacked under Settings, opens a dropdown */
+  header{position:relative;z-index:30}
+  .hcluster{align-items:flex-start}
+  .hstack{display:flex;flex-direction:column;gap:8px}
+  .hstack .setbtn{justify-content:center;white-space:nowrap}
+  .more{position:relative;display:flex;flex-direction:column}
+  .setbtn .chev{transition:transform .2s}
+  .more.open #btn-more{color:var(--fg);border-color:var(--fg)}
+  .more.open .chev{transform:rotate(180deg)}
+  .more-menu{position:absolute;top:calc(100% + 8px);right:0;width:248px;padding:6px;background:#1c1d21;border:1px solid var(--line);border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+  .more.open .more-menu{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+  .more-kick{font-family:var(--body);font-weight:600;font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--dim);padding:8px 10px 9px}
+  .more-menu a{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:2px;color:var(--fg);text-decoration:none;font-family:var(--disp);font-size:13px;letter-spacing:.04em;text-transform:uppercase;transition:background .12s}
+  .more-menu a span{flex:1}
+  .more-menu a::after{content:"\2192";font-family:var(--body);color:var(--dim);transition:transform .15s,color .15s}
+  .more-menu a:hover,.more-menu a:focus-visible{background:rgba(232,232,230,.07);outline:none}
+  .more-menu a:hover::after,.more-menu a:focus-visible::after{color:var(--fg);transform:translateX(3px)}
+  .more-menu .tag{font-style:normal;font-family:var(--body);font-weight:600;font-size:9px;letter-spacing:.16em;color:var(--accent);border:1px solid rgba(var(--accent-rgb),.45);border-radius:2px;padding:2px 6px}
+  .more-menu .more-all{margin-top:6px;border-top:1px solid var(--line-soft);border-radius:0 0 2px 2px;padding-top:12px;font-family:var(--body);font-weight:600;font-size:10px;letter-spacing:.2em;color:var(--dim);justify-content:space-between}
+  .more-menu .more-all:hover{color:var(--fg)}
   body.playing .setbtn{opacity:.25;pointer-events:none}
 
   /* Main layout */
@@ -223,10 +244,29 @@
         <button data-mode="60">60s</button>
         <button data-mode="0" aria-pressed="true">&infin;</button>
       </div>
+      <div class="hstack">
       <button class="setbtn" id="btn-settings" aria-label="Open settings">
         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Zm7.43-2.53a7.7 7.7 0 0 0 0-1.94l1.86-1.46a.5.5 0 0 0 .12-.64l-1.76-3.05a.5.5 0 0 0-.6-.22l-2.2.88a7.4 7.4 0 0 0-1.68-.97l-.33-2.33a.5.5 0 0 0-.49-.42h-3.52a.5.5 0 0 0-.49.42l-.33 2.33a7.4 7.4 0 0 0-1.68.97l-2.2-.88a.5.5 0 0 0-.6.22L3.46 8.93a.5.5 0 0 0 .12.64l1.86 1.46a7.7 7.7 0 0 0 0 1.94l-1.86 1.46a.5.5 0 0 0-.12.64l1.76 3.05a.5.5 0 0 0 .6.22l2.2-.88c.51.4 1.08.73 1.68.97l.33 2.33a.5.5 0 0 0 .49.42h3.52a.5.5 0 0 0 .49-.42l.33-2.33c.6-.24 1.17-.57 1.68-.97l2.2.88a.5.5 0 0 0 .6-.22l1.76-3.05a.5.5 0 0 0-.12-.64Z"/></svg>
         Settings
       </button>
+      <div class="more" id="more">
+        <button class="setbtn" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          More games
+          <svg class="chev" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="more-menu" id="more-menu" role="menu" aria-label="Other games">
+          <div class="more-kick">penardium games</div>
+          <a role="menuitem" href="../ojo/"><span>Ojo</span><i class="tag">daily</i></a>
+          <a role="menuitem" href="../hueco/"><span>Hueco</span></a>
+          <a role="menuitem" href="../dodge-arena/"><span>Dodge Arena</span></a>
+          <a role="menuitem" href="../dribble-arena/"><span>Dribble Arena</span></a>
+          <a role="menuitem" href="../memory-arena/"><span>Memory Arena</span></a>
+          <a role="menuitem" href="../approach-arena/"><span>Approach Arena</span></a>
+          <a role="menuitem" class="more-all" href="../">All games</a>
+        </div>
+      </div>
+      </div>
     </div>
   </header>
 
@@ -432,7 +472,8 @@
 
   // ---- settings (session only) ----
   let binds=Object.assign({},DEFAULT_BINDS);
-  let arrowsEnabled=false, noRepeats=true, size='big', preview=5, fadeUpcoming=false, fadeOut=true, glow=true, whiteHi=false, soundOn=false, shape='circles', customImg=null, dividers=true, beatEvery=0, gameWidth=640, connectOn=false, activeMap={}, settingsOpen=false, awaitingBind=null, bindingEl=null;
+  let arrowsEnabled=false, noRepeats=true, size='big', preview=5, fadeUpcoming=false, fadeOut=true, glow=true, whiteHi=false, soundOn=false, shape='circles', customImg=null, dividers=true, beatEvery=0, gameWidth=640, connectOn=false, activeMap={}, settingsOpen=false, moreOpen=false, awaitingBind=null, bindingEl=null;
+  const moreWrap=document.getElementById('more'), moreBtn=document.getElementById('btn-more'), moreMenu=document.getElementById('more-menu');
   const displayKey=k=> (k && k.length===1) ? k.toUpperCase() : (k||"\u2014");
   function buildKeymap(){
     activeMap={};
@@ -691,6 +732,15 @@
       return;
     }
     if(settingsOpen){ if(e.key==='Escape'){ e.preventDefault(); closeSettings(); } return; }
+    if(moreOpen){
+      // The dropdown owns the keyboard while open; game keys are ignored.
+      const items=[...moreMenu.querySelectorAll('a')];
+      const i=items.indexOf(document.activeElement);
+      if(e.key==='Escape'){ e.preventDefault(); closeMore(); moreBtn.focus(); }
+      else if(e.key==='ArrowDown'){ e.preventDefault(); items[(i+1)%items.length].focus(); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); items[(i-1+items.length)%items.length].focus(); }
+      return;
+    }
     if(e.key===' '||e.key==='Enter'){
       if(!ovEnd.classList.contains('hidden')){e.preventDefault();beginRun();return;}
     }
@@ -792,7 +842,7 @@
     };
     reader.readAsDataURL(file);
   }
-  function openSettings(){ if(started) return; settingsOpen=true; awaitingBind=null; renderBindRows(); setArrows(arrowsEnabled); setNoDoubles(noRepeats); syncSizeUI(); syncPreviewUI(); syncBeatUI(); syncWidthUI(); setFade(fadeUpcoming); setFadeOut(fadeOut); setGlow(glow); setWhiteHi(whiteHi); setSound(soundOn); setDividers(dividers); setConnect(connectOn); syncShapeUI(); ovSettings.classList.remove('hidden'); }
+  function openSettings(){ if(started) return; closeMore(); settingsOpen=true; awaitingBind=null; renderBindRows(); setArrows(arrowsEnabled); setNoDoubles(noRepeats); syncSizeUI(); syncPreviewUI(); syncBeatUI(); syncWidthUI(); setFade(fadeUpcoming); setFadeOut(fadeOut); setGlow(glow); setWhiteHi(whiteHi); setSound(soundOn); setDividers(dividers); setConnect(connectOn); syncShapeUI(); ovSettings.classList.remove('hidden'); }
   function closeSettings(){ settingsOpen=false; awaitingBind=null; ovSettings.classList.add('hidden'); }
 
   bindRows.addEventListener('click',(e)=>{ const b=e.target.closest('.keycap'); if(b) startBind(Number(b.dataset.dir), b); });
@@ -825,6 +875,25 @@
 
   beginRun(true);
   requestAnimationFrame(render);
+
+  /* ---- more games dropdown ---- */
+  function openMore(){
+    if(started||settingsOpen) return;
+    moreOpen=true; moreWrap.classList.add('open'); moreBtn.setAttribute('aria-expanded','true');
+  }
+  function closeMore(){
+    if(!moreOpen) return;
+    moreOpen=false; moreWrap.classList.remove('open'); moreBtn.setAttribute('aria-expanded','false');
+  }
+  moreBtn.addEventListener('click',()=>{ moreOpen?closeMore():openMore(); });
+  document.addEventListener('pointerdown',(e)=>{ if(moreOpen&&!moreWrap.contains(e.target)) closeMore(); });
+  window.addEventListener('blur',closeMore);
+
+  // Opened straight from disk (file://), folder links show a directory
+  // listing instead of the game, so point them at index.html explicitly.
+  if(location.protocol==='file:'){
+    for(const a of moreMenu.querySelectorAll('a')) a.href=a.getAttribute('href')+'index.html';
+  }
 })();
 </script>
 </body>
