@@ -205,11 +205,11 @@ function Segundo(rng) {
     key(now) { press(now); },
     draw(c) {
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      c.fillStyle = C.ink; c.font = font(400, 150, DISPLAY);
-      c.fillText(target.toFixed(1), W / 2, 315);
-      c.fillStyle = C.soft; c.font = font(500, 20);
-      c.fillText('seconds', W / 2, 362);
       if (stage === 'ready') {
+        c.fillStyle = C.ink; c.font = font(400, 150, DISPLAY);
+        c.fillText(target.toFixed(1), W / 2, 315);
+        c.fillStyle = C.soft; c.font = font(500, 20);
+        c.fillText('seconds', W / 2, 362);
         c.fillStyle = C.ink;
         pill(c, W / 2, 470, 220, 54);
         c.fillStyle = C.paper; c.font = font(600, 17); c.textBaseline = 'middle';
