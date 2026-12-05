@@ -153,9 +153,9 @@ canvas {
 
 .btn:disabled { opacity: .3; cursor: default; }
 
-/* Velocidad slider: thin ink track, round thumb */
-#controls-velo { align-items: center; gap: 18px; padding: 16px 24px; }
-#velo-input {
+/* sliders (Velocidad, Tono): thin ink track, round thumb */
+.slider-controls { align-items: center; gap: 10px; padding: 16px 24px; }
+.slider {
   -webkit-appearance: none;
   appearance: none;
   flex: 1;
@@ -165,24 +165,26 @@ canvas {
   cursor: pointer;
   outline: none;
 }
-#velo-input::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
-#velo-input::-moz-range-track { height: 2px; background: var(--ink); }
-#velo-input::-webkit-slider-thumb {
+.slider::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+.slider::-moz-range-track { height: 2px; background: var(--ink); }
+.slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 24px; height: 24px; margin-top: -11px;
   border-radius: 50%;
   background: var(--paper);
   border: 2px solid var(--ink);
 }
-#velo-input::-moz-range-thumb {
+.slider::-moz-range-thumb {
   width: 20px; height: 20px;
   border-radius: 50%;
   background: var(--paper);
   border: 2px solid var(--ink);
 }
-#velo-input.touched::-webkit-slider-thumb { background: var(--ink); }
-#velo-input.touched::-moz-range-thumb { background: var(--ink); }
-#velo-input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--line); }
+.slider.touched::-webkit-slider-thumb { background: var(--ink); }
+.slider.touched::-moz-range-thumb { background: var(--ink); }
+.slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--line); }
+.slider-controls .btn[type="submit"] { margin-left: 8px; }
+.btn.nudge { width: 42px; padding: 0; flex: none; font-size: 20px; }
 
 /* results */
 .results {

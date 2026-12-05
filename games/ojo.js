@@ -6,7 +6,7 @@
 const W = 600;                       // logical stage size
 const TAU = Math.PI * 2;
 const MINUS = '−';
-const NAMES = ['Segundo', 'Centro', 'Calco', 'Velocidad', 'Cambio'];
+const NAMES = ['Segundo', 'Calco', 'Velocidad', 'Cambio', 'Tono'];
 const EPOCH = Date.UTC(2026, 0, 1);  // Ojo #1
 const STRIP_TOP = 452;               // reveal strip starts here
 const DISPLAY = "'Archivo Black', 'Arial Black', sans-serif";
@@ -250,108 +250,7 @@ function Segundo(rng) {
   };
 }
 
-/* ───────────────────────── 2. Centro ───────────────────────── */
-
-function Centro(rng) {
-  const type = rng.pick(['blob', 'letter', 'crescent']);
-  const cx = 300 + rng.range(-12, 12);
-  const cy = 270 + rng.range(-10, 10);
-  let paint;
-
-  if (type === 'blob') {
-    const a1 = rng.range(0.10, 0.22), a2 = rng.range(0.08, 0.18), a3 = rng.range(0.05, 0.11);
-    const p1 = rng.range(0, TAU), p2 = rng.range(0, TAU), p3 = rng.range(0, TAU);
-    const pts = [];
-    for (let i = 0; i < 180; i++) {
-      const t = i / 180 * TAU;
-      const r = 125 * (1 + a1 * Math.sin(2 * t + p1) + a2 * Math.sin(3 * t + p2) + a3 * Math.sin(5 * t + p3));
-      pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
-    }
-    paint = c => {
-      c.beginPath();
-      pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
-      c.closePath(); c.fill();
-    };
-  } else if (type === 'letter') {
-    const ch = rng.pick([...'RJGKFP&?']);
-    paint = c => {
-      c.font = `360px ${DISPLAY}`;
-      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      const m = c.measureText(ch);
-      const x = cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
-      const y = cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      c.fillText(ch, x, y);
-    };
-  } else {
-    const a = rng.range(0, TAU);
-    const ox = cx + 88 * Math.cos(a), oy = cy + 88 * Math.sin(a);
-    paint = c => {
-      c.save();
-      c.beginPath(); c.arc(cx, cy, 160, 0, TAU); c.clip();
-      c.beginPath();
-      c.arc(cx, cy, 160, 0, TAU);
-      c.moveTo(ox + 138, oy);
-      c.arc(ox, oy, 138, 0, TAU);
-      c.fill('evenodd');
-      c.restore();
-    };
-  }
-
-  let centroid = null, area = 0, outside = false, tap = null;
-
-  function measure() {
-    const off = document.createElement('canvas');
-    off.width = off.height = W * 2;
-    const o = off.getContext('2d', { willReadFrequently: true });
-    o.scale(2, 2);
-    o.fillStyle = '#000';
-    paint(o);
-    const data = o.getImageData(0, 0, off.width, off.height).data;
-    let sx = 0, sy = 0, n = 0;
-    for (let y = 0, i = 3; y < off.height; y++) {
-      for (let x = 0; x < off.width; x++, i += 4) {
-        if (data[i] > 127) { sx += x; sy += y; n++; }
-      }
-    }
-    centroid = { x: (sx / n + 0.5) / 2, y: (sy / n + 0.5) / 2 };
-    area = n / 4;
-    const px = Math.floor(centroid.x * 2), py = Math.floor(centroid.y * 2);
-    outside = data[(py * off.width + px) * 4 + 3] <= 127;
-  }
-
-  return {
-    id: 'centro',
-    name: 'Centro',
-    card: 'A shape will appear. Click the spot where it would balance on a fingertip.',
-    start() { measure(); },
-    down(p) {
-      tap = p;
-      const error = dist(p.x, p.y, centroid.x, centroid.y) / Math.sqrt(area);
-      let line = `Off by ${Math.round(error * 100)}% of the shape's size.`;
-      if (outside) line += ' Its balance point is outside the shape!';
-      finish(100 * (1 - error / 0.4), line);
-    },
-    draw(c) {
-      c.fillStyle = C.blue;
-      paint(c);
-      hint(c, 'click the balance point');
-    },
-    drawReveal(c) {
-      c.save(); c.globalAlpha = 0.45; c.fillStyle = C.blue; paint(c); c.restore();
-      c.save();
-      c.strokeStyle = C.ink; c.lineWidth = 2; c.setLineDash([6, 6]);
-      c.beginPath(); c.moveTo(tap.x, tap.y); c.lineTo(centroid.x, centroid.y); c.stroke();
-      c.restore();
-      cross(c, tap.x, tap.y, 10, C.ink, 3.5);
-      c.fillStyle = C.paper;
-      c.beginPath(); c.arc(centroid.x, centroid.y, 10, 0, TAU); c.fill();
-      c.fillStyle = C.red;
-      c.beginPath(); c.arc(centroid.x, centroid.y, 7, 0, TAU); c.fill();
-    },
-  };
-}
-
-/* ───────────────────────── 3. Calco ───────────────────────── */
+/* ───────────────────────── 2. Calco ───────────────────────── */
 
 function calcoShape(rng) {
   const closed = pts => [...pts, pts[0]];
@@ -525,7 +424,7 @@ function Calco(rng) {
   return g;
 }
 
-/* ───────────────────────── 4. Velocidad ───────────────────────── */
+/* ───────────────────────── 3. Velocidad ───────────────────────── */
 
 const TUNNEL = false;  // optional harder version: a block hides part of the trip
 
@@ -604,7 +503,7 @@ function Velocidad(rng) {
   };
 }
 
-/* ───────────────────────── 5. Cambio ───────────────────────── */
+/* ───────────────────────── 4. Cambio ───────────────────────── */
 
 const PALETTE = ['red', 'blue', 'yellow', 'green', 'ink'];
 
@@ -703,7 +602,161 @@ function Cambio(rng) {
   };
 }
 
-const GAMES = [Segundo, Centro, Calco, Velocidad, Cambio];
+/* ───────────────────────── 5. Tono ───────────────────────── */
+
+const TONO_LO = 160, TONO_OCTAVES = 3;                 // slider spans 160–1280 Hz
+const TONO_VOL = 0.209;                                // tone loudness (0–1)
+const tonoFreq = v => TONO_LO * 2 ** (v / 1000 * TONO_OCTAVES);
+
+const sound = {
+  ctx: null, osc: null, gain: null, beeps: [],
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  voice(freq, t) {
+    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(TONO_VOL, t + 0.03);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    return [osc, gain];
+  },
+  // one fixed tone, scheduled on the audio clock
+  beep(freq, delay, dur) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const [osc, gain] = this.voice(freq, t);
+    gain.gain.setValueAtTime(TONO_VOL, t + dur - 0.08);
+    gain.gain.linearRampToValueAtTime(0, t + dur);
+    osc.stop(t + dur + 0.02);
+    this.beeps.push(osc);
+  },
+  // continuous tone that follows the slider
+  on(freq) {
+    if (!this.ctx) return;
+    if (this.osc) this.osc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.015);
+    else [this.osc, this.gain] = this.voice(freq, this.ctx.currentTime);
+  },
+  off() {
+    if (!this.osc) return;
+    const t = this.ctx.currentTime, g = this.gain.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + 0.08);
+    this.osc.stop(t + 0.1);
+    this.osc = this.gain = null;
+  },
+  stopAll() {
+    this.off();
+    for (const o of this.beeps) { try { o.stop(); } catch {} }
+    this.beeps = [];
+  },
+  get playing() { return !!this.osc; },
+};
+
+function pulse(c, x, y, r, active, now) {
+  if (active) {
+    c.save();
+    c.strokeStyle = C.ink; c.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      const f = (now / 1100 + k / 3) % 1;
+      c.globalAlpha = 1 - f;
+      c.beginPath(); c.arc(x, y, r * (1.4 + f * 3.2), 0, TAU); c.stroke();
+    }
+    c.restore();
+  }
+  c.fillStyle = active ? C.red : C.line;
+  c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+}
+
+function Tono(rng) {
+  const target = Math.round(220 * 2 ** rng.range(0, 2));   // 220–880 Hz, log-uniform
+  const LEAD = 0.7, LEN = 2;
+  let stage = 'listen', t0 = 0, guess = 0;
+
+  return {
+    id: 'tono',
+    name: 'Tono',
+    card: 'Turn your sound on. A tone plays once. Then drag the slider until it sounds exactly the same.',
+    get stage() { return stage; },
+    start(now) {
+      t0 = now; stage = 'listen';
+      sound.unlock();
+      sound.beep(target, LEAD, LEN);
+    },
+    submit(v) {
+      guess = Math.round(tonoFreq(+v));
+      sound.off();
+      const cents = 1200 * Math.log2(guess / target);
+      const tail = Math.abs(cents) < 10 ? 'spot on.'
+        : `${(Math.abs(cents) / 100).toFixed(1)} semitones ${cents < 0 ? 'low' : 'high'}.`;
+      finish(100 * (1 - Math.abs(cents) / 300), `The tone was ${target} Hz. You picked ${guess} Hz, ${tail}`);
+      return true;
+    },
+    draw(c, now) {
+      const el = (now - t0) / 1000;
+      if (stage === 'listen') {
+        if (el >= LEAD + LEN + 0.2) {
+          stage = 'match';
+          app.changedAt = now;
+          updateControls();
+        } else {
+          const on = el >= LEAD && el < LEAD + LEN;
+          pulse(c, W / 2, 270, 34, on, now);
+          if (el >= LEAD) {
+            const k = clamp((el - LEAD) / LEN, 0, 1);
+            c.fillStyle = C.faint; c.fillRect(0, W - 6, W, 6);
+            c.fillStyle = C.red; c.fillRect(0, W - 6, W * (1 - k), 6);
+          }
+          hint(c, on ? 'listen' : 'get ready…');
+          return;
+        }
+      }
+      const touched = tonoInput.classList.contains('touched');
+      pulse(c, W / 2, 150, 16, sound.playing, now);
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = C.ink; c.font = font(400, 130, DISPLAY);
+      c.fillText(touched ? String(Math.round(tonoFreq(+tonoInput.value))) : '?', W / 2, 380);
+      c.fillStyle = C.soft; c.font = font(500, 17);
+      c.fillText(touched ? 'hertz' : 'drag the slider, it plays as you move', W / 2, 428);
+    },
+    drawReveal(c) {
+      const d = guess - target;
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = C.ink; c.font = font(400, 84, DISPLAY);
+      c.fillText(`${d < 0 ? MINUS : '+'}${Math.abs(d)} Hz`, W / 2, 175);
+
+      // log-frequency axis, like a piano keyboard
+      const x0 = 60, x1 = 540, y = 320;
+      const X = f => x0 + Math.log2(f / TONO_LO) / TONO_OCTAVES * (x1 - x0);
+      c.strokeStyle = C.line; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
+      c.fillStyle = C.mute; c.font = font(500, 11);
+      for (const f of [200, 300, 400, 600, 800, 1000]) {
+        c.fillRect(X(f) - 0.5, y - 4, 1, 8);
+        c.fillText(String(f), X(f), y + 40);
+      }
+
+      c.fillStyle = C.blue;
+      c.beginPath(); c.arc(X(guess), y, 9, 0, TAU); c.fill();
+      c.font = font(600, 14);
+      c.fillText(`you ${guess}`, X(guess), y + 66);
+
+      c.fillStyle = C.red;
+      c.fillRect(X(target) - 1.5, y - 40, 3, 72);
+      c.fillText(`tone ${target}`, X(target), y - 52);
+    },
+  };
+}
+
+const GAMES = [Segundo, Calco, Velocidad, Cambio, Tono];
 
 /* ───────────────────────── screens ───────────────────────── */
 
@@ -887,6 +940,8 @@ function updateProgress() {
 const calcoControls = $('#controls-calco');
 const veloControls = $('#controls-velo');
 const veloInput = $('#velo-input');
+const tonoControls = $('#controls-tono');
+const tonoInput = $('#tono-input');
 
 function updateControls() {
   const g = app.game, playing = app.phase === 'play';
@@ -900,6 +955,17 @@ function updateControls() {
   } else if (!showVelo) {
     veloControls.hidden = true;
   }
+  const showTono = playing && g.id === 'tono' && g.stage === 'match';
+  if (showTono && tonoControls.hidden) {
+    tonoInput.value = '500';
+    tonoInput.classList.remove('touched');
+    $('#tono-lock').disabled = true;
+    tonoControls.hidden = false;
+  } else if (!showTono) {
+    tonoControls.hidden = true;
+    sound.off();
+  }
+  if (!(playing && g.id === 'tono')) sound.stopAll();
 }
 
 /* ───────────────────────── input ───────────────────────── */
@@ -940,10 +1006,53 @@ veloInput.addEventListener('input', () => {
   $('#velo-lock').disabled = false;
 });
 
+// − / + step exactly 0.1 units per second
+for (const [id, d] of [['#velo-down', -1], ['#velo-up', 1]]) {
+  $(id).addEventListener('click', () => {
+    veloInput.value = clamp(Math.round(+veloInput.value * 10) + d, 10, 120) / 10;
+    veloInput.dispatchEvent(new Event('input'));
+  });
+}
+
 veloControls.addEventListener('submit', e => {
   e.preventDefault();
   if (guarded() || !veloInput.classList.contains('touched')) return;
   if (app.game.submit(veloInput.value)) document.activeElement.blur();
+});
+
+// Tono slider: plays while held, and briefly after keyboard nudges
+let tonoHeld = false, tonoIdle = 0;
+// play the same whole-Hz value that is shown and scored
+const tonoPlay = () => sound.on(Math.round(tonoFreq(+tonoInput.value)));
+const tonoStopSoon = ms => { clearTimeout(tonoIdle); tonoIdle = setTimeout(() => sound.off(), ms); };
+
+function tonoChanged() {
+  tonoInput.classList.add('touched');
+  $('#tono-lock').disabled = false;
+  tonoPlay();
+  if (tonoHeld) clearTimeout(tonoIdle); else tonoStopSoon(700);
+}
+
+tonoInput.addEventListener('pointerdown', () => { tonoHeld = true; clearTimeout(tonoIdle); tonoPlay(); });
+tonoInput.addEventListener('input', tonoChanged);
+
+// − / + step exactly 1 Hz: dragging alone can't hit every value (more Hz than pixels)
+for (const [id, d] of [['#tono-down', -1], ['#tono-up', 1]]) {
+  $(id).addEventListener('click', () => {
+    const hz = clamp(Math.round(tonoFreq(+tonoInput.value)) + d, TONO_LO, TONO_LO * 2 ** TONO_OCTAVES);
+    tonoInput.value = 1000 * Math.log2(hz / TONO_LO) / TONO_OCTAVES;
+    tonoChanged();
+  });
+}
+for (const ev of ['pointerup', 'pointercancel']) {
+  window.addEventListener(ev, () => { if (tonoHeld) { tonoHeld = false; tonoStopSoon(250); } });
+}
+
+tonoControls.addEventListener('submit', e => {
+  e.preventDefault();
+  if (guarded() || !tonoInput.classList.contains('touched')) return;
+  clearTimeout(tonoIdle);
+  if (app.game.submit(tonoInput.value)) document.activeElement.blur();
 });
 
 $('#mode-daily').addEventListener('click', e => {

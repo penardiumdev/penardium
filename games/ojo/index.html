@@ -31,9 +31,17 @@
       <button class="btn ghost" id="calco-clear" type="button">Clear</button>
       <button class="btn" id="calco-done" type="button">Done</button>
     </div>
-    <form class="controls" id="controls-velo" hidden>
-      <input id="velo-input" type="range" min="1" max="12" step="0.1" value="6.5" aria-label="Speed in units per second">
+    <form class="controls slider-controls" id="controls-velo" hidden>
+      <button class="btn ghost nudge" id="velo-down" type="button" aria-label="Lower speed by 0.1">&minus;</button>
+      <input class="slider" id="velo-input" type="range" min="1" max="12" step="0.1" value="6.5" aria-label="Speed in units per second">
+      <button class="btn ghost nudge" id="velo-up" type="button" aria-label="Raise speed by 0.1">+</button>
       <button class="btn" id="velo-lock" type="submit" disabled>Lock in</button>
+    </form>
+    <form class="controls slider-controls" id="controls-tono" hidden>
+      <button class="btn ghost nudge" id="tono-down" type="button" aria-label="Lower pitch by 1 Hz">&minus;</button>
+      <input class="slider" id="tono-input" type="range" min="0" max="1000" step="any" value="500" aria-label="Pitch">
+      <button class="btn ghost nudge" id="tono-up" type="button" aria-label="Raise pitch by 1 Hz">+</button>
+      <button class="btn" id="tono-lock" type="submit" disabled>Lock in</button>
     </form>
   </section>
 
