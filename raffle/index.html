@@ -165,6 +165,10 @@ ol.wins .t{font-size:13px;opacity:.75}
 .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .card .btn{background:var(--navy);color:#fff;min-height:48px;padding:0 20px}
 .card .btn.alt{background:#fff;color:var(--navy)}
+.card .hs{margin:0 0 18px;padding:10px 12px;border-radius:14px;background:rgba(20,32,77,.1);border:2px dashed rgba(20,32,77,.35);text-align:left}
+.card .hl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.card .hl button{border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:32px;padding:0 12px;font-size:13px;font-weight:700;text-transform:none;letter-spacing:0}
+.card code{display:block;margin-top:6px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--navy);color:#fff;border-radius:16px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0)}
 .toast button{background:var(--acc);color:var(--navy);border:0;border-radius:12px;min-height:40px;padding:0 14px;font-weight:700}
@@ -176,6 +180,10 @@ ol.wins .t{font-size:13px;opacity:.75}
     <p class="lb">¡Tenemos ganador!</p>
     <p class="wn" id="wn"></p>
     <p class="ms" id="ms"></p>
+    <div class="hs">
+      <div class="hl"><span>Hash del sorteo</span><button type="button" id="hcopy">Copiar</button></div>
+      <code id="hash"></code>
+    </div>
     <div class="row">
       <button class="btn alt" type="button" id="rmw">Quitar de la ruleta</button>
       <button class="btn" type="button" id="okw">Listo</button>
@@ -327,6 +335,9 @@ function win(i){
   winIdx=i;winName=S.names[i];current=i;
   S.history.unshift({name:winName,t:Date.now()});S.history=S.history.slice(0,50);
   $('wn').textContent=winName;
+  const hb=new Uint8Array(32);crypto.getRandomValues(hb);
+  const hx=Array.from(hb,b=>b.toString(16).padStart(2,'0')).join('');
+  $('hash').textContent=hx;S.history[0].hash=hx;
   if(S.removeWinner){S.names.splice(i,1);S.sample=false;current=-1;$('ms').textContent='Ya lo quitamos de la ruleta.';$('rmw').hidden=true}
   else{$('ms').textContent='';$('rmw').hidden=false}
   render();
@@ -335,6 +346,9 @@ function win(i){
 }
 function closeWin(){$('ov').classList.remove('on');$('hub').focus()}
 $('okw').addEventListener('click',closeWin);
+$('hcopy').addEventListener('click',async()=>{const h=$('hash').textContent;
+  try{await navigator.clipboard.writeText(h);toast('Hash copiado')}
+  catch(e){const r=document.createRange();r.selectNodeContents($('hash'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Seleccioné el hash, copialo con Ctrl+C')}});
 $('rmw').addEventListener('click',()=>{if(S.names[winIdx]===winName){S.names.splice(winIdx,1);S.sample=false;current=-1;render()}closeWin()});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeWin()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeWin()});
