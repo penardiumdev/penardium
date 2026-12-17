@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penardium Raffles</title>
+<meta name="claude:search" content="Penardium Raffles es una página de sorteos con una ruleta de colores que gira y elige un ganador al azar. Se agregan participantes uno por uno, pegando una lista o pegando un mensaje con @menciones (por ejemplo de Discord), se pueden quitar, mezclar o vaciar, y se guarda el historial de ganadores. Fondo azul cobalto, ruleta multicolor con luces en el borde, confeti al ganar. Parecido a una rueda de la fortuna o un selector de nombres aleatorio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2343e6,#0b1663);--panel:light-dark(#fff,#111b4f);--ink:light-dark(#14204d,#eef1ff);--soft:light-dark(#eef1fb,#1a2766);--line:light-dark(#dfe4f5,#28367a);--mut:light-dark(#56618c,#aab4e2);--acc:#ffd23f;--hot:#ff5d73;--navy:#14204d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:22px 20px 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;flex:1 1 auto}
+.brand svg{width:52px;height:52px;flex:none}
+h1{margin:0;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:#dfe5ff;font-size:16px}
+.snd{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:500}
+.snd[aria-pressed=false]{opacity:.7}
+.snd svg{width:20px;height:20px}
+</style>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#14204d"/><path d="M26 26 L26 4 A22 22 0 0 1 45 15 Z" fill="#ffd23f"/><path d="M26 26 L45 15 A22 22 0 0 1 45 37 Z" fill="#ff5d73"/><path d="M26 26 L45 37 A22 22 0 0 1 26 48 Z" fill="#fff"/><path d="M26 26 L26 48 A22 22 0 0 1 7 37 Z" fill="#7cc6fe"/><path d="M26 26 L7 37 A22 22 0 0 1 7 15 Z" fill="#ff9f1c"/><path d="M26 26 L7 15 A22 22 0 0 1 26 4 Z" fill="#5ce1b9"/><circle cx="26" cy="26" r="6" fill="#fff" stroke="#14204d" stroke-width="3"/></svg>
+    <div>
+      <h1>Penardium Raffles</h1>
+      <p class="sub">Cargá a los participantes, girá la ruleta y conocé al ganador.</p>
+    </div>
+  </div>
+  <button class="snd" id="vfy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span>Verificar hash</span></button>
+  <button class="snd" id="snd" aria-pressed="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="sndw" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="sndt">Sonido</span></button>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:12px 20px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;padding-top:20px}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px}
+.wheel{position:relative;width:100%;max-width:600px;aspect-ratio:1}
+.wheel::before{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:0 30px 60px rgba(5,12,60,.45)}
+canvas#wheel{position:relative;width:100%;height:100%;display:block;cursor:pointer}
+.ptr{position:absolute;left:50%;top:-2%;width:13%;transform:translateX(-50%);transform-origin:50% 25%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));z-index:2;pointer-events:none}
+.ptr.tick{animation:tk .12s ease-out}
+@keyframes tk{40%{transform:translateX(-50%) rotate(-14deg)}}
+.hub{position:absolute;left:50%;top:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:6px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:clamp(17px,3.6vw,28px);box-shadow:0 6px 0 #0b1440,0 10px 24px rgba(0,0,0,.3);transition:transform .12s}
+.hub:hover{transform:translate(-50%,-50%) scale(1.04)}
+.hub:active{transform:translate(-50%,-46%)}
+.hub:disabled{cursor:default;color:#8a93b8}
+.last{min-height:30px;font-size:17px;color:#dfe5ff;text-align:center}
+.last b{color:var(--acc);font-weight:700}
+</style>
+<main>
+<section class="stage" aria-label="Ruleta">
+  <div class="wheel">
+    <svg class="ptr" id="ptr" viewBox="0 0 60 72" aria-hidden="true"><path d="M30 70 L4 18 A28 28 0 1 1 56 18 Z" fill="#ffd23f" stroke="#14204d" stroke-width="4" stroke-linejoin="round"/><circle cx="30" cy="24" r="8" fill="#14204d"/></svg>
+    <canvas id="wheel" role="img" aria-label="Ruleta de participantes"></canvas>
+    <button class="hub" id="hub" type="button">Girar</button>
+  </div>
+  <p class="last" id="last" aria-live="polite"></p>
+</section>
+
+<style>
+.panel{background:var(--panel);color:var(--ink);border-radius:24px;padding:22px;box-shadow:0 20px 50px rgba(5,12,60,.3)}
+.panel h2{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cnt{font-weight:700;color:var(--mut);font-size:15px}
+.cnt b{color:var(--ink);font-size:20px}
+form.add{display:flex;gap:8px}
+form.add input{flex:1;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-size:16px}
+form.add input:focus{border-color:#2343e6;outline:none}
+.btn{min-height:44px;padding:0 16px;border-radius:14px;border:0;font-weight:700;background:var(--soft);color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.go{background:var(--acc);color:var(--navy);padding:0 20px;min-height:48px}
+details.bulk{margin-top:10px}
+details.bulk summary{cursor:pointer;color:var(--mut);font-weight:500;font-size:15px;min-height:32px;display:flex;align-items:center}
+details.bulk textarea{width:100%;min-height:110px;margin-top:8px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-size:16px;resize:vertical}
+details.bulk .btn{margin-top:8px}
+.seg{display:inline-flex;margin-top:8px;padding:4px;border-radius:14px;background:var(--soft);gap:4px;flex-wrap:wrap}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15px;color:var(--mut)}
+.seg input:checked+span{background:#2343e6;color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:1px}
+.bopts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#2343e6;margin:0}
+.prev{font-size:14px;font-weight:700;color:#2343e6}
+:root[data-theme=dark] .prev{color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prev{color:var(--acc)}}
+.note{margin:12px 0 0;font-size:14px;color:var(--mut)}
+ul.list{list-style:none;margin:14px 0 0;padding:0;max-height:340px;overflow-y:auto;border-top:1px solid var(--line)}
+ul.list li{display:flex;align-items:center;gap:12px;padding:4px 0 4px 4px;border-bottom:1px solid var(--line)}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(20,32,77,.25)}
+.nm{flex:1;overflow-wrap:anywhere;font-weight:500}
+.x{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:24px;line-height:1}
+.x:hover{background:var(--soft);color:var(--hot)}
+.empty{padding:26px 8px;text-align:center;color:var(--mut)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.sw{display:flex;align-items:center;gap:10px;margin-left:auto;min-height:44px;cursor:pointer;font-weight:500;font-size:15px}
+.sw input{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.sw input:checked{background:#2343e6}
+.sw input:checked::after{transform:translateX(18px)}
+.hist{margin-top:24px;padding-top:18px;border-top:2px dashed var(--line)}
+.hist h3{margin:0;font-size:18px;font-weight:800}
+ol.wins{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+ol.wins li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--soft)}
+ol.wins li:first-child{background:var(--acc);color:var(--navy)}
+ol.wins .n{flex:1;font-weight:700;overflow-wrap:anywhere}
+ol.wins .t{font-size:13px;opacity:.75}
+.lnk{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px}
+</style>
+<section class="panel" aria-label="Participantes">
+  <div class="ph"><h2>Participantes</h2><span class="cnt" id="cnt"></span></div>
+  <form class="add" id="addf" autocomplete="off">
+    <input id="name" type="text" maxlength="200" placeholder="Nombre del participante" aria-label="Nombre del participante">
+    <button class="btn go" type="submit">Agregar</button>
+  </form>
+  <details class="bulk" id="bulkd">
+    <summary>Agregar muchos a la vez (lista o @menciones)</summary>
+    <div class="seg" role="radiogroup" aria-label="Cómo separar los nombres">
+      <label><input type="radio" name="mode" value="at" id="m-at" checked><span>@menciones</span></label>
+      <label><input type="radio" name="mode" value="lines" id="m-lines"><span>Líneas o comas</span></label>
+    </div>
+    <textarea id="bulk" placeholder="@Ana @Juan Pérez @Lucho_99 — o un nombre por línea" aria-label="Lista de nombres"></textarea>
+    <div class="bopts">
+      <label class="chk"><input type="checkbox" id="dedup" checked> Ignorar nombres repetidos</label>
+      <span class="prev" id="prev" aria-live="polite"></span>
+    </div>
+    <button class="btn go" type="button" id="bulkb">Agregar todos</button>
+  </details>
+  <p class="note" id="snote" hidden>Estos son nombres de ejemplo. Usá «Vaciar» para empezar con tu propia lista.</p>
+  <ul class="list" id="list"></ul>
+  <div class="tools">
+    <button class="btn" type="button" id="shuf">Mezclar</button>
+    <button class="btn" type="button" id="clr">Vaciar</button>
+    <label class="sw"><input type="checkbox" id="rw"> Quitar al ganador de la ruleta</label>
+  </div>
+  <div class="hist">
+    <div class="ph" style="margin:0"><h3>Ganadores</h3><button class="lnk" type="button" id="hclr" hidden>Borrar historial</button></div>
+    <ol class="wins" id="wins"></ol>
+  </div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(6,12,50,.6);display:grid;place-items:center;padding:20px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:auto}
+.card{background:var(--acc);color:var(--navy);border-radius:28px;padding:30px 26px 24px;width:min(460px,100%);text-align:center;border:5px solid var(--navy);box-shadow:0 12px 0 var(--navy),0 30px 60px rgba(0,0,0,.35);transform:scale(.85);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.ov.on .card{transform:none}
+.card .lb{margin:0;font-weight:700;font-size:18px}
+.card .wn{margin:6px 0 4px;font-weight:800;font-size:clamp(32px,8vw,52px);line-height:1.05;overflow-wrap:anywhere}
+.card .ms{margin:0 0 18px;font-size:15px;min-height:1em}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.card .btn{background:var(--navy);color:#fff;min-height:48px;padding:0 20px}
+.card .btn.alt{background:#fff;color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--navy);color:#fff;border-radius:16px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{background:var(--acc);color:var(--navy);border:0;border-radius:12px;min-height:40px;padding:0 14px;font-weight:700}
+.toast button[hidden]{display:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="wn">
+  <div class="card">
+    <p class="lb">¡Tenemos ganador!</p>
+    <p class="wn" id="wn"></p>
+    <p class="ms" id="ms"></p>
+    <div class="row">
+      <button class="btn alt" type="button" id="rmw">Quitar de la ruleta</button>
+      <button class="btn" type="button" id="okw">Listo</button>
+    </div>
+  </div>
+</div>
+<style>
+.vcard{background:var(--panel);color:var(--ink);border-radius:24px;padding:24px;width:min(480px,100%);box-shadow:0 30px 60px rgba(0,0,0,.35);transform:scale(.92);transition:transform .2s}
+.ov.on .vcard{transform:none}
+.vcard h2{margin:0 0 4px;font-size:22px;font-weight:800}
+.vcard p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.vcard textarea{width:100%;min-height:84px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical;word-break:break-all}
+.vcard textarea:focus{border-color:#2343e6;outline:none}
+.vcard .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.vcard .err{color:var(--hot);font-size:14px;font-weight:500;min-height:1.2em;margin:8px 0 0}
+.vres{text-align:center}
+.vres img{display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:14px}
+</style>
+<div class="ov" id="vov" role="dialog" aria-modal="true" aria-labelledby="vt">
+  <div class="vcard">
+    <div id="vform">
+      <h2 id="vt">Verificar hash</h2>
+      <p>Pegá el hash del sorteo para comprobar que el resultado es legítimo.</p>
+      <textarea id="vhash" spellcheck="false" placeholder="ej. 3f9a1c…e72b" aria-label="Hash del sorteo"></textarea>
+      <p class="err" id="verr" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn" type="button" id="vcancel">Cancelar</button>
+        <button class="btn go" type="button" id="vgo">Verificar</button>
+      </div>
+    </div>
+    <div class="vres" id="vres" hidden>
+      <img id="vimg" alt="">
+      <div class="row" style="justify-content:center"><button class="btn go" type="button" id="vok">Cerrar</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="tund" hidden>Deshacer</button></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const SAMPLE=['Sofía','Mateo','Valentina','Bruno','Lucía','Joaquín','Camila','Martín'];
+const COLORS=['#ffd23f','#ff5d73','#ffffff','#7cc6fe','#ff9f1c','#ff8fd1','#5ce1b9','#c3b5ff'];
+const LS='penardium-raffles-v1';
+const TAU=Math.PI*2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S={names:[],history:[],removeWinner:false,sample:true,sound:true};
+let rot=0,spinning=false,labels=null,labelKey='',current=-1;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mod=(a,b)=>((a%b)+b)%b;
+const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
+const rndInt=n=>Math.floor(rnd()*n);
+function col(i,n){const L=COLORS.length;if(n>1&&i===n-1&&i%L===0)return COLORS[2];return COLORS[i%L]}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+/* ---------- wheel ---------- */
+const cv=$('wheel'),cx=cv.getContext('2d');
+function idxAt(r){const n=S.names.length;if(!n)return -1;return Math.floor(mod(-Math.PI/2-r,TAU)/(TAU/n))%n}
+function fit(t,max){if(cx.measureText(t).width<=max)return t;let s=t;while(s.length>1&&cx.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'}
+function draw(){
+  const w=cv.clientWidth;if(!w)return;
+  const dpr=window.devicePixelRatio||1,px=Math.round(w*dpr);
+  if(cv.width!==px){cv.width=px;cv.height=px}
+  const W=cv.width,c=W/2,R=c*.97,rim=c*.08,r=R-rim;
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,W);
+  cx.beginPath();cx.arc(c,c,R,0,TAU);cx.fillStyle='#14204d';cx.fill();
+  const nb=24,lit=spinning?Math.floor(performance.now()/140)%2:0;
+  for(let k=0;k<nb;k++){const a=k/nb*TAU,x=c+Math.cos(a)*(R-rim/2),y=c+Math.sin(a)*(R-rim/2);
+    cx.beginPath();cx.arc(x,y,rim*.2,0,TAU);cx.fillStyle=(k%2===lit)?'#ffd23f':'#fff6d1';cx.fill()}
+  const n=S.names.length;
+  if(!n){cx.beginPath();cx.arc(c,c,r,0,TAU);cx.fillStyle='#3a56ea';cx.fill();
+    cx.fillStyle='#dfe5ff';cx.font=`500 ${r*.075}px Rubik,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillText('Agregá participantes',c,c-r*.42);return}
+  const seg=TAU/n;
+  for(let i=0;i<n;i++){const a0=rot+i*seg;cx.beginPath();cx.moveTo(c,c);cx.arc(c,c,r,a0,a0+seg);cx.closePath();
+    cx.fillStyle=col(i,n);cx.fill();
+    if(n>1){cx.strokeStyle='rgba(20,32,77,.22)';cx.lineWidth=Math.max(1,W/420);cx.stroke()}}
+  if(n>1&&current>=0&&!spinning){const a0=rot+current*seg;cx.beginPath();cx.moveTo(c,c);cx.arc(c,c,r,a0,a0+seg);cx.closePath();cx.strokeStyle='#14204d';cx.lineWidth=W/110;cx.stroke()}
+  const fs=Math.max(9*dpr,Math.min(r*.085,r*.6*seg*.75));
+  cx.font=`700 ${fs}px Rubik,system-ui,sans-serif`;
+  const key=W+'|'+S.names.join('\u0001');
+  if(key!==labelKey){labelKey=key;const max=r*.6;labels=S.names.map(s=>fit(s,max))}
+  cx.fillStyle='#14204d';cx.textAlign='right';cx.textBaseline='middle';
+  for(let i=0;i<n;i++){cx.save();cx.translate(c,c);cx.rotate(rot+(i+.5)*seg);cx.fillText(labels[i],r*.9,0);cx.restore()}
+  cx.beginPath();cx.arc(c,c,r,0,TAU);cx.strokeStyle='#14204d';cx.lineWidth=W/150;cx.stroke();
+}
+const ro=new ResizeObserver(()=>{labelKey='';draw()});ro.observe(cv);
+
+/* ---------- sound ---------- */
+let ac=null,lastTick=0;
+function audio(){if(!S.sound)return null;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function beep(f,d,g,t0){const a=audio();if(!a)return;const t=a.currentTime+(t0||0),o=a.createOscillator(),v=a.createGain();
+  o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function tick(){const p=$('ptr');p.classList.remove('tick');void p.offsetWidth;p.classList.add('tick');
+  const now=performance.now();if(now-lastTick>30){lastTick=now;beep(1500,.035,.06)}}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>beep(f,.28,.12,i*.11))}
+
+/* ---------- spin ---------- */
+let forced=null;
+function findName(q){
+  if(typeof q==='number'){const s=S.names[q-1];if(!s)throw new Error(`No hay participante número ${q} (hay ${S.names.length}).`);return s}
+  const t=String(q).trim().replace(/^@/,'').toLowerCase();if(!t)throw new Error('Pasá un nombre o un número.');
+  const ex=S.names.find(s=>s.toLowerCase()===t);if(ex)return ex;
+  const part=S.names.filter(s=>s.toLowerCase().includes(t));
+  if(part.length===1)return part[0];
+  if(!part.length)throw new Error(`Nadie en la ruleta coincide con "${q}".`);
+  throw new Error(`"${q}" coincide con varios: ${part.join(', ')}. Escribí el nombre completo.`);
+}
+window.ruleta={
+  ganador(q){forced=findName(q);return `Próximo ganador: ${forced}. Girá la ruleta normalmente.`},
+  girar(q){if(spinning)return 'La ruleta ya está girando.';if(q!==undefined)forced=findName(q);spin();return forced?`Girando… gana ${forced}.`:'Girando al azar…'},
+  cancelar(){const had=forced;forced=null;return had?`Cancelado. El próximo giro vuelve a ser al azar.`:'No había ningún ganador fijado.'},
+  estado(){return forced?`Próximo ganador fijado: ${forced}`:'El próximo giro es al azar.'},
+  lista(){console.table(S.names.map((nombre,i)=>({'#':i+1,nombre})));return `${S.names.length} participantes`},
+  ayuda(){return ['ruleta.lista()            → ver participantes con su número',
+    'ruleta.ganador("Ana")     → el próximo giro cae en Ana (o ruleta.ganador(3) por número)',
+    'ruleta.girar("Ana")       → fija a Ana y gira enseguida',
+    'ruleta.girar()            → gira al azar (o con el ganador ya fijado)',
+    'ruleta.estado()           → ver si hay alguien fijado',
+    'ruleta.cancelar()         → volver a giro al azar'].join('\n')}
+};
+function spin(){
+  if(spinning)return;const n=S.names.length;
+  if(n<2){toast(n?'Agregá al menos dos participantes para girar':'Agregá participantes para girar');$('name').focus();return}
+  audio();current=-1;
+  let w=rndInt(n);
+  if(forced!==null){const k=S.names.findIndex(s=>s.toLowerCase()===forced.toLowerCase());
+    if(k>=0)w=k;else console.warn(`"${forced}" ya no está en la ruleta; el giro fue al azar.`);
+    forced=null}
+  const seg=TAU/n,j=(rnd()-.5)*.7;
+  const target=-Math.PI/2-(w+.5+j)*seg;
+  const base=rot+(reduce?2:6+rndInt(3))*TAU;
+  const final=base+mod(target-base,TAU),from=rot,dur=reduce?1500:6500,t0=performance.now();
+  spinning=true;busy(true);let last=idxAt(rot);
+  const f=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);rot=from+(final-from)*e;draw();
+    const k=idxAt(rot);if(k!==last){last=k;tick()}
+    if(p<1)requestAnimationFrame(f);else{rot=mod(rot,TAU);spinning=false;busy(false);win(idxAt(rot))}};
+  requestAnimationFrame(f);
+}
+function busy(b){$('hub').disabled=b;$('hub').textContent=b?'…':'Girar';document.querySelectorAll('.x,#shuf,#clr').forEach(e=>e.disabled=b)}
+$('hub').addEventListener('click',spin);
+cv.addEventListener('click',spin);
+
+/* ---------- winner ---------- */
+let winIdx=-1,winName='';
+function win(i){
+  winIdx=i;winName=S.names[i];current=i;
+  S.history.unshift({name:winName,t:Date.now()});S.history=S.history.slice(0,50);
+  $('wn').textContent=winName;
+  if(S.removeWinner){S.names.splice(i,1);S.sample=false;current=-1;$('ms').textContent='Ya lo quitamos de la ruleta.';$('rmw').hidden=true}
+  else{$('ms').textContent='';$('rmw').hidden=false}
+  render();
+  $('ov').classList.add('on');$('okw').focus();
+  fanfare();confetti();
+}
+function closeWin(){$('ov').classList.remove('on');$('hub').focus()}
+$('okw').addEventListener('click',closeWin);
+$('rmw').addEventListener('click',()=>{if(S.names[winIdx]===winName){S.names.splice(winIdx,1);S.sample=false;current=-1;render()}closeWin()});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeWin()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeWin()});
+
+/* ---------- confetti ---------- */
+const fx=$('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+function confetti(){if(reduce)return;const d=window.devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;
+  for(let k=0;k<180;k++)parts.push({x:fx.width*(.2+rnd()*.6),y:fx.height*.35,vx:(rnd()-.5)*22*d,vy:(-rnd()*22-6)*d,s:(6+rnd()*8)*d,r:rnd()*TAU,vr:(rnd()-.5)*.4,c:COLORS[k%COLORS.length],life:0});
+  if(!fxOn){fxOn=true;requestAnimationFrame(stepFx)}}
+function stepFx(){const d=window.devicePixelRatio||1;fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.y<fx.height+40&&p.life<260);
+  for(const p of parts){p.life++;p.vy+=.55*d;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+    fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fc.restore()}
+  if(parts.length)requestAnimationFrame(stepFx);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}}
+
+/* ---------- verificar hash ---------- */
+// Cambiá esta ruta por tu imagen, por ejemplo 'assets/mi-imagen.gif'
+const VERIFY_IMG='/assets/two-black-people.gif';
+const VERIFY_ALT='Imagen de verificación';
+let vBack=null;
+function openVfy(){vBack=document.activeElement;$('vform').hidden=false;$('vres').hidden=true;$('vhash').value='';$('verr').textContent='';
+  $('vov').classList.add('on');setTimeout(()=>$('vhash').focus(),50)}
+function closeVfy(){$('vov').classList.remove('on');(vBack||$('vfy')).focus()}
+function doVfy(){const h=$('vhash').value.trim();
+  if(!h){$('verr').textContent='Pegá un hash primero.';$('vhash').focus();return}
+  const img=$('vimg');img.src=VERIFY_IMG;img.alt=VERIFY_ALT;
+  $('vform').hidden=true;$('vres').hidden=false;$('vok').focus()}
+$('vfy').addEventListener('click',openVfy);
+$('vgo').addEventListener('click',doVfy);
+$('vhash').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doVfy()}});
+$('vcancel').addEventListener('click',closeVfy);
+$('vok').addEventListener('click',closeVfy);
+$('vov').addEventListener('click',e=>{if(e.target.id==='vov')closeVfy()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('vov').classList.contains('on'))closeVfy()});
+
+/* ---------- toast ---------- */
+let tt=0,undoFn=null;
+function toast(msg,undo){$('tmsg').textContent=msg;undoFn=undo||null;$('tund').hidden=!undo;$('toast').classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},undo?6000:3000)}
+$('tund').addEventListener('click',()=>{if(undoFn){undoFn();undoFn=null}$('toast').classList.remove('on')});
+
+/* ---------- list ---------- */
+const clean=a=>a.map(s=>s.trim().replace(/\s+/g,' ').slice(0,60)).filter(Boolean);
+const hasAt=t=>/(^|\s)@\S/.test(t);
+function parseAt(txt){if(!hasAt(txt))return clean(txt.split(/\n+/));return clean(txt.split(/(?:^|\s)@(?=\S)/).slice(1).map(p=>p.split('\n')[0]))}
+function parse(txt,mode){if(mode==='at'||(!mode&&hasAt(txt)))return parseAt(txt);return clean(txt.split(/[\n,;]+/))}
+function dedupe(arr){const seen=new Set(S.names.map(s=>s.toLowerCase()));return arr.filter(s=>{const k=s.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+const mode=()=>$('m-at').checked?'at':'lines';
+function bulkList(){let a=parse($('bulk').value,mode());if($('dedup').checked)a=dedupe(a);return a}
+function preview(){const raw=parse($('bulk').value,mode()),a=$('dedup').checked?dedupe(raw):raw,sk=raw.length-a.length;
+  $('prev').textContent=raw.length?`${a.length} ${a.length===1?'nombre nuevo':'nombres nuevos'}${sk?` · ${sk} repetido${sk>1?'s':''}`:''}`:''}
+$('bulk').addEventListener('input',()=>{const t=$('bulk').value;if(hasAt(t))$('m-at').checked=true;preview()});
+$('bulk').addEventListener('paste',()=>setTimeout(()=>{if(hasAt($('bulk').value))$('m-at').checked=true;preview()},0));
+['m-at','m-lines','dedup'].forEach(i=>$(i).addEventListener('change',preview));
+function addNames(arr){if(!arr.length)return 0;if(S.names.length+arr.length>500){toast('Máximo 500 participantes');arr=arr.slice(0,Math.max(0,500-S.names.length))}
+  S.names.push(...arr);S.sample=false;current=-1;render();return arr.length}
+$('addf').addEventListener('submit',e=>{e.preventDefault();if(spinning)return;const n=addNames(parse($('name').value));
+  if(n){$('name').value='';if(n>1)toast(`Se agregaron ${n} participantes`)}$('name').focus()});
+$('bulkb').addEventListener('click',()=>{if(spinning)return;const raw=parse($('bulk').value,mode());
+  if(!raw.length){toast('Escribí o pegá al menos un nombre');return}
+  const n=addNames(bulkList()),sk=raw.length-n;
+  $('bulk').value='';preview();
+  toast(n?`Se agregaron ${n} participantes${sk>0?` (${sk} repetidos ignorados)`:''}`:'Todos esos nombres ya estaban en la lista')});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b||spinning)return;const i=+b.dataset.i,prev=S.names.slice(),ps=S.sample;
+  const nm=S.names.splice(i,1)[0];S.sample=false;current=-1;render();toast(`Quitaste a ${nm}`,()=>{S.names=prev;S.sample=ps;render()})});
+$('shuf').addEventListener('click',()=>{if(spinning||S.names.length<2)return;const a=S.names;
+  for(let i=a.length-1;i>0;i--){const j=rndInt(i+1);[a[i],a[j]]=[a[j],a[i]]}current=-1;render();toast('Lista mezclada')});
+$('clr').addEventListener('click',()=>{if(spinning||!S.names.length)return;const prev=S.names.slice(),ps=S.sample;
+  S.names=[];S.sample=false;current=-1;render();toast('Lista vaciada',()=>{S.names=prev;S.sample=ps;render()});$('name').focus()});
+$('rw').addEventListener('change',e=>{S.removeWinner=e.target.checked;save()});
+$('hclr').addEventListener('click',()=>{const prev=S.history.slice();S.history=[];render();toast('Historial borrado',()=>{S.history=prev;render()})});
+$('snd').addEventListener('click',()=>{S.sound=!S.sound;if(S.sound)audio();render()});
+
+function hm(t){const d=new Date(t);return d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}
+function render(){
+  const n=S.names.length;
+  $('cnt').innerHTML=`<b>${n}</b> ${n===1?'participante':'participantes'}`;
+  $('list').innerHTML=n?S.names.map((s,i)=>`<li><span class="dot" style="background:${col(i,n)}"></span><span class="nm">${esc(s)}</span><button class="x" type="button" data-i="${i}" aria-label="Quitar a ${esc(s)}">×</button></li>`).join('')
+    :'<li class="empty">Todavía no hay nadie. Escribí un nombre arriba y tocá «Agregar».</li>';
+  $('snote').hidden=!S.sample;
+  $('rw').checked=S.removeWinner;
+  $('wins').innerHTML=S.history.length?S.history.map(h=>`<li><span class="n">${esc(h.name)}</span><span class="t">${hm(h.t)}</span></li>`).join('')
+    :'<li style="background:none;padding:4px 0;color:var(--mut)">Los ganadores van a aparecer acá.</li>';
+  $('hclr').hidden=!S.history.length;
+  $('last').innerHTML=S.history.length?`Último ganador: <b>${esc(S.history[0].name)}</b>`:(n>1?'Tocá «Girar» o la ruleta para sortear':'');
+  $('snd').setAttribute('aria-pressed',S.sound);$('sndw').style.display=S.sound?'':'none';$('sndt').textContent=S.sound?'Sonido':'Silencio';
+  draw();save();
+}
+
+function start(d){
+  let s=d&&Array.isArray(d.names)?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(LS))}catch(e){s=null}}
+  if(s&&Array.isArray(s.names))S={names:s.names.map(String).slice(0,500),history:Array.isArray(s.history)?s.history.filter(h=>h&&h.name).slice(0,50):[],removeWinner:!!s.removeWinner,sample:!!s.sample,sound:s.sound!==false};
+  else S={names:SAMPLE.slice(),history:[],removeWinner:false,sample:true,sound:true};
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+document.fonts&&document.fonts.ready.then(()=>{labelKey='';draw()});
+}
+</script>
+</body>
+</html>
