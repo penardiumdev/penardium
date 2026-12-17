@@ -185,6 +185,7 @@ ol.wins .t{font-size:13px;opacity:.75}
       <code id="hash"></code>
     </div>
     <div class="row">
+      <button class="btn alt" type="button" id="shr">Compartir</button>
       <button class="btn alt" type="button" id="rmw">Quitar de la ruleta</button>
       <button class="btn" type="button" id="okw">Listo</button>
     </div>
@@ -330,10 +331,10 @@ $('hub').addEventListener('click',spin);
 cv.addEventListener('click',spin);
 
 /* ---------- winner ---------- */
-let winIdx=-1,winName='';
+let winIdx=-1,winName='',winCount=0;
 function win(i){
-  winIdx=i;winName=S.names[i];current=i;
-  S.history.unshift({name:winName,t:Date.now()});S.history=S.history.slice(0,50);
+  winIdx=i;winName=S.names[i];current=i;winCount=S.names.length;
+  S.history.unshift({name:winName,t:Date.now(),n:winCount});S.history=S.history.slice(0,50);
   $('wn').textContent=winName;
   const hb=new Uint8Array(32);crypto.getRandomValues(hb);
   const hx=Array.from(hb,b=>b.toString(16).padStart(2,'0')).join('');
@@ -346,9 +347,30 @@ function win(i){
 }
 function closeWin(){$('ov').classList.remove('on');$('hub').focus()}
 $('okw').addEventListener('click',closeWin);
-$('hcopy').addEventListener('click',async()=>{const h=$('hash').textContent;
-  try{await navigator.clipboard.writeText(h);toast('Hash copiado')}
-  catch(e){const r=document.createRange();r.selectNodeContents($('hash'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Seleccioné el hash, copialo con Ctrl+C')}});
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
+$('hcopy').addEventListener('click',async()=>{if(await copyText($('hash').textContent))toast('Hash copiado');
+  else{const r=document.createRange();r.selectNodeContents($('hash'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Seleccioné el hash, copialo con Ctrl+C')}});
+/* texto para Discord: negritas, hash en bloque de código y fecha <t:…> que cada uno ve en su hora local */
+const dsc=s=>String(s).replace(/([\\*_~`|>#\[\]()-])/g,'\\$1').replace(/@/g,'@\u200b');
+// Link que va en el texto para compartir. Si lo dejás vacío usa la dirección actual de la página.
+const PAGE_URL='';
+function pageUrl(){const u=PAGE_URL||(/^https?:/.test(location.protocol)?location.origin+location.pathname:'');return u}
+function shareText(){const h=S.history[0];if(!h)return '';
+  const ts=Math.floor(h.t/1000),url=pageUrl();
+  return ['## 🎉 ¡Tenemos ganador! 🎉',
+    `# 🏆 ${dsc(h.name)}`,
+    `> 👥 Entre **${h.n||'?'}** participantes`,
+    `> 🕒 <t:${ts}:F> · <t:${ts}:R>`,
+    '> 🔐 **Hash del sorteo**',
+    `> \`${h.hash}\``,
+    '',
+    url?`🎡 **[Penardium Raffles](${url})** · ¡Girá tu propia ruleta!`:'🎡 **Penardium Raffles** · ¡Girá tu propia ruleta!',
+    '-# ✅ Resultado verificable: pegá el hash en «Verificar hash».'].join('\n')}
+$('shr').addEventListener('click',async()=>{const t=shareText();if(!t)return;
+  toast(await copyText(t)?'Texto copiado, pegalo en Discord':'No se pudo copiar el texto')});
 $('rmw').addEventListener('click',()=>{if(S.names[winIdx]===winName){S.names.splice(winIdx,1);S.sample=false;current=-1;render()}closeWin()});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeWin()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeWin()});
